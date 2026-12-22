@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>STEPHEN CURRY #30 · 3D 盲盒手办展厅</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body data-preset="studio">
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+  <canvas id="scene-canvas" aria-label="Stephen Curry #30 3D 盲盒手办交互展厅"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-badge">#30</div>
+      <div class="loading-title">正在载入库里 3D 盲盒手办…</div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="loading-status" class="loading-status">初始化 3D 渲染引擎</div>
+    </div>
+  </div>
+
+  <!-- Top Branding Header -->
+  <header class="hud-header glass-panel">
+    <div class="brand-row">
+      <span class="jersey-pill">30</span>
+      <div>
+        <h1>STEPHEN CURRY #30</h1>
+        <p class="subtitle">金州勇士 Q版哑光 PVC · 3D 盲盒手办展厅</p>
+      </div>
+    </div>
+    <div class="header-badge">WEBGL PBR · 360°</div>
+  </header>
+
+  <!-- Left Stats Card -->
+  <aside class="stats-panel glass-panel" aria-label="模型统计">
+    <div class="section-label">模型规格</div>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <span class="stat-k">顶点数</span>
+        <span id="stat-verts" class="stat-v">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-k">三角面数</span>
+        <span id="stat-tris" class="stat-v">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-k">文件大小</span>
+        <span id="stat-size" class="stat-v">—</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-k">材质风格</span>
+        <span class="stat-v">哑光 PVC</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Controls Toggle Button (hidden on desktop) -->
+  <button
+    id="mobile-controls-toggle"
+    class="mobile-controls-toggle glass-panel"
+    type="button"
+    aria-expanded="false"
+    aria-controls="controls-panel"
+  >
+    <span class="toggle-dot" aria-hidden="true"></span>
+    控制面板
+  </button>
+
+  <!-- Right Control Drawer (bottom sheet on mobile, collapsed by default) -->
+  <aside id="controls-panel" class="controls-panel glass-panel" aria-label="展厅控制面板">
+    <div class="mobile-drawer-header">
+      <span class="section-label no-margin">展厅控制</span>
+      <button id="mobile-controls-close" class="mobile-controls-close" type="button" aria-label="收起控制面板">✕</button>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">灯光预设</div>
+      <div class="preset-grid">
+        <button class="chip-btn active" data-light="studio" type="button">盲盒柔光棚</button>
+        <button class="chip-btn" data-light="chase" type="button">大通中心聚光灯</button>
+        <button class="chip-btn" data-light="warm" type="button">暖光桌面展柜</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">镜头快捷视角</div>
+      <div class="cam-grid">
+        <button class="cam-btn active" data-cam="front" type="button">正面</button>
+        <button class="cam-btn" data-cam="back" type="button">背面</button>
+        <button class="cam-btn" data-cam="left" type="button">左侧</button>
+        <button class="cam-btn" data-cam="right" type="button">右侧</button>
+        <button class="cam-btn" data-cam="top" type="button">俯视</button>
+        <button class="cam-btn" data-cam="reset" type="button">复位</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-row">
+        <span class="section-label no-margin">自动旋转</span>
+        <label class="switch">
+          <input id="toggle-rotate" type="checkbox" checked />
+          <span class="slider-pill"></span>
+        </label>
+      </div>
+      <div class="speed-row">
+        <span>速度</span>
+        <input id="rotate-speed" type="range" min="0.2" max="4.0" step="0.1" value="1.2" />
+        <span id="speed-value">1.2x</span>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="control-row">
+        <span class="section-label no-margin">线框模式</span>
+        <label class="switch">
+          <input id="toggle-wireframe" type="checkbox" />
+          <span class="slider-pill"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">高清截图 (PNG)</div>
+      <div class="shot-bg-toggle" role="group" aria-label="截图背景模式">
+        <button class="seg-btn active" data-shot-bg="current" type="button">当前背景</button>
+        <button class="seg-btn" data-shot-bg="transparent" type="button">透明背景</button>
+      </div>
+      <button id="btn-screenshot" class="primary-btn" type="button">
+        保存高清 PNG 截图
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Interaction Hint -->
+  <footer class="hud-hint glass-panel">
+    左键拖拽旋转 · 滚轮缩放 · 右键平移 · 快捷键 R 复位
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
