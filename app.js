@@ -3,7 +3,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 
-const MODEL_URL = "./assets/curry_figurine.glb";
+const MODEL_URL = new URL("./assets/curry_figurine.glb", import.meta.url).href;
 
 const canvas = document.getElementById("scene-canvas");
 const loadingOverlay = document.getElementById("loading-overlay");
